@@ -2,13 +2,13 @@
 
 import { useState } from 'react'
 import { CheckCircle, AlertCircle } from 'lucide-react'
-import { fetchAPI, clearCache } from '@/lib/api'
+import { fetchAPI } from '@/lib/api'
 
 export default function ReservationForm() {
   const [formData, setFormData] = useState({
-    id_pasajero: '',
-    id_vuelo: '',
-    codigo_reserva: '',
+    idPasajero: '',
+    idVuelo: '',
+    codigoReserva: '',
     estado: 'confirmada',
     precio: '',
   })
@@ -20,9 +20,9 @@ export default function ReservationForm() {
   const validateForm = (): boolean => {
     const newErrors: Record<string, string> = {}
 
-    if (!formData.id_pasajero) newErrors.id_pasajero = 'ID de pasajero requerido'
-    if (!formData.id_vuelo) newErrors.id_vuelo = 'ID de vuelo requerido'
-    if (!formData.codigo_reserva) newErrors.codigo_reserva = 'Código de reserva requerido'
+    if (!formData.idPasajero) newErrors.idPasajero = 'ID de pasajero requerido'
+    if (!formData.idVuelo) newErrors.idVuelo = 'ID de vuelo requerido'
+    if (!formData.codigoReserva) newErrors.codigoReserva = 'Código de reserva requerido'
     if (!formData.precio) {
       newErrors.precio = 'Precio requerido'
     } else if (parseFloat(formData.precio) <= 0) {
@@ -55,13 +55,14 @@ export default function ReservationForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...formData,
+          idPasajero: Number(formData.idPasajero),
+          idVuelo: Number(formData.idVuelo),
           precio: parseFloat(formData.precio),
         }),
       })
 
-      clearCache('/reservas')
       setMessage({ type: 'success', text: 'Reserva creada exitosamente' })
-      setFormData({ id_pasajero: '', id_vuelo: '', codigo_reserva: '', estado: 'confirmada', precio: '' })
+      setFormData({ idPasajero: '', idVuelo: '', codigoReserva: '', estado: 'confirmada', precio: '' })
       setTimeout(() => setMessage(null), 4000)
     } catch (err) {
       setMessage({ type: 'error', text: 'Error al crear la reserva. Intenta nuevamente.' })
@@ -84,51 +85,51 @@ export default function ReservationForm() {
               <label className="block text-sm font-medium text-foreground mb-2">ID Pasajero</label>
               <input
                 type="number"
-                name="id_pasajero"
-                value={formData.id_pasajero}
+                name="idPasajero"
+                value={formData.idPasajero}
                 onChange={handleChange}
                 className={`w-full px-4 py-2.5 border rounded-lg bg-background focus:outline-none focus:ring-2 transition-colors ${
-                  errors.id_pasajero
+                  errors.idPasajero
                     ? 'border-red-200 focus:ring-red-500/50'
                     : 'border-border focus:ring-primary/50'
                 }`}
                 placeholder="Ej: 1"
               />
-              {errors.id_pasajero && <p className="text-xs text-red-600 mt-1">{errors.id_pasajero}</p>}
+              {errors.idPasajero && <p className="text-xs text-red-600 mt-1">{errors.idPasajero}</p>}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">ID Vuelo</label>
               <input
                 type="number"
-                name="id_vuelo"
-                value={formData.id_vuelo}
+                name="idVuelo"
+                value={formData.idVuelo}
                 onChange={handleChange}
                 className={`w-full px-4 py-2.5 border rounded-lg bg-background focus:outline-none focus:ring-2 transition-colors ${
-                  errors.id_vuelo
+                  errors.idVuelo
                     ? 'border-red-200 focus:ring-red-500/50'
                     : 'border-border focus:ring-primary/50'
                 }`}
-                placeholder="Ej: 5"
+                placeholder="Ej: 1"
               />
-              {errors.id_vuelo && <p className="text-xs text-red-600 mt-1">{errors.id_vuelo}</p>}
+              {errors.idVuelo && <p className="text-xs text-red-600 mt-1">{errors.idVuelo}</p>}
             </div>
 
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">Código de Reserva</label>
               <input
                 type="text"
-                name="codigo_reserva"
-                value={formData.codigo_reserva}
+                name="codigoReserva"
+                value={formData.codigoReserva}
                 onChange={handleChange}
                 className={`w-full px-4 py-2.5 border rounded-lg bg-background focus:outline-none focus:ring-2 transition-colors ${
-                  errors.codigo_reserva
+                  errors.codigoReserva
                     ? 'border-red-200 focus:ring-red-500/50'
                     : 'border-border focus:ring-primary/50'
                 }`}
                 placeholder="Ej: RES123ABC"
               />
-              {errors.codigo_reserva && <p className="text-xs text-red-600 mt-1">{errors.codigo_reserva}</p>}
+              {errors.codigoReserva && <p className="text-xs text-red-600 mt-1">{errors.codigoReserva}</p>}
             </div>
 
             <div>

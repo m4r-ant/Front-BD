@@ -1,13 +1,10 @@
 import type { Metadata } from 'next'
-import { Geist } from 'next/font/google'
+import { GeistSans } from 'geist/font/sans'
 import './globals.css'
 
-const geist = Geist({ subsets: ['latin'] })
-
 export const metadata: Metadata = {
-  title: 'Airport Management System',
-  description: 'Modern airport management and flight booking system',
-    generator: 'v0.app'
+  title: 'Sistema de gestión de aeropuerto',
+  description: 'Consulta vuelos, reservas, equipaje y check-in en la demo académica.'
 }
 
 export default function RootLayout({
@@ -17,7 +14,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="es">
-      <body className={`${geist.className} antialiased`}>
+      <body className={`${GeistSans.className} antialiased`}>
         {children}
       </body>
     </html>

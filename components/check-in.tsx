@@ -1,15 +1,16 @@
 'use client'
 
 import { useState } from 'react'
+import { fetchAPI } from '@/lib/api'
 import { CheckCircle } from 'lucide-react'
 
 export default function CheckIn() {
   const [formData, setFormData] = useState({
-    id_reserva: '',
-    id_asiento: '',
-    id_puerta: '',
-    fecha_checkin: '',
-    hora_checkin: '',
+    idReserva: '',
+    idAsiento: '',
+    idPuerta: '',
+    fechaCheckin: '',
+    horaCheckin: '',
   })
 
   const [loading, setLoading] = useState(false)
@@ -23,23 +24,27 @@ export default function CheckIn() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     
-    if (!formData.id_reserva || !formData.id_asiento || !formData.id_puerta || !formData.fecha_checkin || !formData.hora_checkin) {
+    if (!formData.idReserva || !formData.idAsiento || !formData.idPuerta || !formData.fechaCheckin || !formData.horaCheckin) {
       setMessage({ type: 'error', text: 'Por favor completa todos los campos' })
       return
     }
 
     try {
       setLoading(true)
-      const response = await fetch('http://localhost:3000/checkin', {
+      await fetchAPI('/checkin', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
+        body: JSON.stringify({
+          ...formData,
+          idReserva: Number(formData.idReserva),
+          idAsiento: Number(formData.idAsiento),
+          idPuerta: Number(formData.idPuerta),
+        }),
       })
 
-      if (!response.ok) throw new Error('Error al realizar check-in')
       
       setMessage({ type: 'success', text: 'Check-in realizado exitosamente' })
-      setFormData({ id_reserva: '', id_asiento: '', id_puerta: '', fecha_checkin: '', hora_checkin: '' })
+      setFormData({ idReserva: '', idAsiento: '', idPuerta: '', fechaCheckin: '', horaCheckin: '' })
       setTimeout(() => setMessage(null), 4000)
     } catch (err) {
       setMessage({ type: 'error', text: 'Error al realizar el check-in. Intenta nuevamente.' })
@@ -62,8 +67,8 @@ export default function CheckIn() {
               <label className="block text-sm font-medium text-foreground mb-2">ID Reserva</label>
               <input
                 type="number"
-                name="id_reserva"
-                value={formData.id_reserva}
+                name="idReserva"
+                value={formData.idReserva}
                 onChange={handleChange}
                 className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
                 placeholder="Ej: 1"
@@ -73,24 +78,24 @@ export default function CheckIn() {
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">ID Asiento</label>
               <input
-                type="text"
-                name="id_asiento"
-                value={formData.id_asiento}
+                type="number" min={1}
+                name="idAsiento"
+                value={formData.idAsiento}
                 onChange={handleChange}
                 className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
-                placeholder="Ej: 12A"
+                placeholder="Ej: 12"
               />
             </div>
 
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">ID Puerta</label>
               <input
-                type="text"
-                name="id_puerta"
-                value={formData.id_puerta}
+                type="number" min={1}
+                name="idPuerta"
+                value={formData.idPuerta}
                 onChange={handleChange}
                 className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
-                placeholder="Ej: A5"
+                placeholder="Ej: 1"
               />
             </div>
 
@@ -98,8 +103,8 @@ export default function CheckIn() {
               <label className="block text-sm font-medium text-foreground mb-2">Fecha de Check-in</label>
               <input
                 type="date"
-                name="fecha_checkin"
-                value={formData.fecha_checkin}
+                name="fechaCheckin"
+                value={formData.fechaCheckin}
                 onChange={handleChange}
                 className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
               />
@@ -109,8 +114,8 @@ export default function CheckIn() {
               <label className="block text-sm font-medium text-foreground mb-2">Hora de Check-in</label>
               <input
                 type="time"
-                name="hora_checkin"
-                value={formData.hora_checkin}
+                name="horaCheckin"
+                value={formData.horaCheckin}
                 onChange={handleChange}
                 className="w-full px-4 py-2.5 border border-border rounded-lg bg-background focus:outline-none focus:ring-2 focus:ring-primary/50 transition-colors"
               />

@@ -2,13 +2,13 @@
 
 import { useState } from 'react'
 import { Search, ChevronDown, AlertCircle } from 'lucide-react'
-import { fetchAPI, clearCache } from '@/lib/api'
+import { fetchAPI } from '@/lib/api'
 
 interface Reservation {
-  id_reserva: number
-  id_pasajero: number
-  id_vuelo: number
-  codigo_reserva: string
+  idReserva: number
+  idPasajero: number
+  idVuelo: number
+  codigoReserva: string
   estado: string
   precio: number
 }
@@ -33,8 +33,8 @@ export default function MyReservations() {
     try {
       setLoading(true)
       setError('')
-      const data = await fetchAPI<Reservation[]>(`/reservas/${passengerID}`)
-      setReservations(data)
+      const data = await fetchAPI<Reservation[]>('/reservas', { cache: 'no-store' })
+      setReservations(data.filter(reservation => reservation.idPasajero === Number(passengerID)))
       setSearched(true)
     } catch (err) {
       setError('No se encontraron reservas para este pasajero. Verifica el ID e intenta nuevamente.')
@@ -45,11 +45,11 @@ export default function MyReservations() {
   }
 
   const filteredReservations = statusFilter
-    ? reservations.filter(r => r.estado.toLowerCase().includes(statusFilter.toLowerCase()))
+    ? reservations.filter(r => (r.estado ?? '').toLowerCase().includes(statusFilter.toLowerCase()))
     : reservations
 
   const getStatusBadge = (estado: string) => {
-    const statusLower = estado.toLowerCase()
+    const statusLower = (estado ?? '').toLowerCase()
     if (statusLower.includes('confirmada')) return 'bg-green-50 text-green-700 border-green-200'
     if (statusLower.includes('cancelada')) return 'bg-red-50 text-red-700 border-red-200'
     return 'bg-yellow-50 text-yellow-700 border-yellow-200'
@@ -127,17 +127,17 @@ export default function MyReservations() {
           <div className="space-y-3">
             {filteredReservations.map((res) => (
               <div
-                key={res.id_reserva}
+                key={res.idReserva}
                 className="bg-card border border-border rounded-lg overflow-hidden"
               >
                 <button
-                  onClick={() => setExpandedId(expandedId === res.id_reserva ? null : res.id_reserva)}
+                  onClick={() => setExpandedId(expandedId === res.idReserva ? null : res.idReserva)}
                   className="w-full p-4 flex items-center justify-between hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="text-left min-w-0">
-                      <p className="font-semibold text-foreground">{res.codigo_reserva}</p>
-                      <p className="text-sm text-muted-foreground">Vuelo ID: {res.id_vuelo}</p>
+                      <p className="font-semibold text-foreground">{res.codigoReserva}</p>
+                      <p className="text-sm text-muted-foreground">Vuelo ID: {res.idVuelo}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4 ml-4">
@@ -146,13 +146,13 @@ export default function MyReservations() {
                     </div>
                     <ChevronDown
                       className={`w-5 h-5 text-muted-foreground flex-shrink-0 transition-transform ${
-                        expandedId === res.id_reserva ? 'rotate-180' : ''
+                        expandedId === res.idReserva ? 'rotate-180' : ''
                       }`}
                     />
                   </div>
                 </button>
 
-                {expandedId === res.id_reserva && (
+                {expandedId === res.idReserva && (
                   <div className="px-4 py-4 border-t border-border bg-muted/30 space-y-2">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
@@ -161,7 +161,7 @@ export default function MyReservations() {
                       </div>
                       <div>
                         <p className="text-xs font-medium text-muted-foreground uppercase">Reserva ID</p>
-                        <p className="text-lg font-semibold text-foreground mt-1">{res.id_reserva}</p>
+                        <p className="text-lg font-semibold text-foreground mt-1">{res.idReserva}</p>
                       </div>
                     </div>
                   </div>

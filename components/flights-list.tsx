@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { Plane, Clock, ChevronDown, Search, Filter } from 'lucide-react'
-import { fetchAPI, clearCache } from '@/lib/api'
+import { fetchAPI } from '@/lib/api'
 import { filterFlights, paginateArray, getTotalPages, type Flight, type FlightFilters } from '@/lib/flight-filters'
 
 export default function FlightsList() {
@@ -28,7 +28,23 @@ export default function FlightsList() {
   const fetchFlights = async () => {
     try {
       setLoading(true)
-      const data = await fetchAPI<Flight[]>('/vuelos')
+      type ApiFlight = Omit<Flight, 'aeronave' | 'puertaEmbarque'> & {
+        idAeronave: number | null
+        idPuerta: number | null
+      }
+      const [flights, aircraft, gates] = await Promise.all([
+        fetchAPI<ApiFlight[]>('/vuelos', { cache: 'no-store' }),
+        fetchAPI<{ idAeronave: number; modelo: string }[]>('/aeronaves', { cache: 'no-store' }),
+        fetchAPI<{ idPuerta: number; numeroPuerta: string }[]>('/puertas', { cache: 'no-store' }),
+      ])
+      const aircraftById = new Map(aircraft.map(item => [item.idAeronave, item.modelo]))
+      const gateById = new Map(gates.map(item => [item.idPuerta, item.numeroPuerta]))
+      const data = flights.map(flight => ({
+        ...flight,
+        estado: flight.estado ?? 'Sin estado',
+        aeronave: flight.idAeronave === null ? 'Sin asignar' : aircraftById.get(flight.idAeronave) ?? 'Sin asignar',
+        puertaEmbarque: flight.idPuerta === null ? 'Sin asignar' : gateById.get(flight.idPuerta) ?? 'Sin asignar',
+      }))
       setFlights(data)
       setError('')
       setCurrentPage(1)
@@ -180,11 +196,11 @@ export default function FlightsList() {
           <div className="space-y-3">
             {displayedFlights.map((flight) => (
               <div
-                key={flight.id_vuelo}
+                key={flight.idVuelo}
                 className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-md transition-shadow"
               >
                 <button
-                  onClick={() => setSelectedFlight(selectedFlight === flight.id_vuelo ? null : flight.id_vuelo)}
+                  onClick={() => setSelectedFlight(selectedFlight === flight.idVuelo ? null : flight.idVuelo)}
                   className="w-full p-4 flex items-center justify-between hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-center gap-4 flex-1 min-w-0">
@@ -193,15 +209,15 @@ export default function FlightsList() {
                         <Plane className="w-5 h-5 text-primary" />
                       </div>
                       <div className="text-left min-w-0">
-                        <p className="font-semibold text-foreground">{flight.numero_vuelo}</p>
+                        <p className="font-semibold text-foreground">{flight.numeroVuelo}</p>
                         <p className="text-sm text-muted-foreground">{flight.aeronave}</p>
                       </div>
                     </div>
 
                     <div className="flex items-center gap-2 text-right">
                       <div className="text-right">
-                        <p className="font-semibold text-foreground">{flight.hora_salida}</p>
-                        <p className="text-xs text-muted-foreground">{flight.fecha_salida}</p>
+                        <p className="font-semibold text-foreground">{flight.horaSalida}</p>
+                        <p className="text-xs text-muted-foreground">{flight.fechaSalida}</p>
                       </div>
                       <div className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusStyles(flight.estado)}`}>
                         {flight.estado}
@@ -211,21 +227,21 @@ export default function FlightsList() {
 
                   <ChevronDown
                     className={`w-5 h-5 text-muted-foreground flex-shrink-0 ml-4 transition-transform ${
-                      selectedFlight === flight.id_vuelo ? 'rotate-180' : ''
+                      selectedFlight === flight.idVuelo ? 'rotate-180' : ''
                     }`}
                   />
                 </button>
 
-                {selectedFlight === flight.id_vuelo && (
+                {selectedFlight === flight.idVuelo && (
                   <div className="px-4 py-4 border-t border-border bg-muted/30 space-y-3">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-xs font-medium text-muted-foreground uppercase">Puerta de Embarque</p>
-                        <p className="text-lg font-semibold text-foreground mt-1">{flight.puerta_embarque}</p>
+                        <p className="text-lg font-semibold text-foreground mt-1">{flight.puertaEmbarque}</p>
                       </div>
                       <div>
                         <p className="text-xs font-medium text-muted-foreground uppercase">Vuelo ID</p>
-                        <p className="text-lg font-semibold text-foreground mt-1">{flight.id_vuelo}</p>
+                        <p className="text-lg font-semibold text-foreground mt-1">{flight.idVuelo}</p>
                       </div>
                     </div>
                   </div>
