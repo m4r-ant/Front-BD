@@ -1,4 +1,4 @@
-const CACHE_PREFIX = 'airport_cache_'
+const CACHE_PREFIX = 'airport_api_cache_v2_'
 const CACHE_DURATION = 5 * 60 * 1000 // 5 minutes
 
 interface CacheEntry<T> {
@@ -39,23 +39,22 @@ function setCache<T>(endpoint: string, data: T): void {
 }
 
 export async function fetchAPI<T>(endpoint: string, options?: RequestInit): Promise<T> {
-  // Check cache for GET requests
-  if (!options || options.method === 'GET') {
+  const useCache = (!options?.method || options.method === 'GET') && options?.cache !== 'no-store'
+  if (useCache) {
     const cached = getFromCache<T>(endpoint)
     if (cached) {
       return cached
     }
   }
 
-  const response = await fetch(`http://localhost:3000${endpoint}`, options)
+  const response = await fetch(`/airport-api${endpoint}`, options)
   if (!response.ok) {
     throw new Error(`API Error: ${response.status}`)
   }
 
   const data = await response.json()
 
-  // Cache GET responses
-  if (!options || options.method === 'GET') {
+  if (useCache) {
     setCache(endpoint, data)
   }
 

@@ -1,11 +1,11 @@
 export interface Flight {
-  id_vuelo: number
-  numero_vuelo: string
-  fecha_salida: string
-  hora_salida: string
+  idVuelo: number
+  numeroVuelo: string
+  fechaSalida: string
+  horaSalida: string
   estado: string
   aeronave: string
-  puerta_embarque: string
+  puertaEmbarque: string
 }
 
 export interface FlightFilters {
@@ -18,7 +18,7 @@ export interface FlightFilters {
 export function filterFlights(flights: Flight[], filters: FlightFilters): Flight[] {
   return flights.filter(flight => {
     // Search by flight number
-    if (filters.searchTerm && !flight.numero_vuelo.toLowerCase().includes(filters.searchTerm.toLowerCase())) {
+    if (filters.searchTerm && !flight.numeroVuelo.toLowerCase().includes(filters.searchTerm.toLowerCase())) {
       return false
     }
 
@@ -28,7 +28,7 @@ export function filterFlights(flights: Flight[], filters: FlightFilters): Flight
     }
 
     // Filter by date
-    if (filters.date && flight.fecha_salida !== filters.date) {
+    if (filters.date && flight.fechaSalida !== filters.date) {
       return false
     }
 

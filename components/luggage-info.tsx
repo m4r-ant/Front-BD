@@ -1,14 +1,15 @@
 'use client'
 
 import { useState } from 'react'
+import { fetchAPI } from '@/lib/api'
 import { Search, Package, ChevronDown } from 'lucide-react'
 
 interface LuggageItem {
-  id_equipaje: number
-  id_pasajero: number
-  descripcion: string
-  peso: number
-  estado: string
+  idEquipaje: number
+  idPasajero: number
+  tipo: string
+  peso: number | null
+  localizacion: string | null
 }
 
 export default function LuggageInfo() {
@@ -30,10 +31,8 @@ export default function LuggageInfo() {
     try {
       setLoading(true)
       setError('')
-      const response = await fetch(`http://localhost:3000/equipaje/${passengerID}`)
-      if (!response.ok) throw new Error('Equipaje no encontrado')
-      const data = await response.json()
-      setLuggage(data)
+      const data = await fetchAPI<LuggageItem[]>('/equipajes', { cache: 'no-store' })
+      setLuggage(data.filter(item => item.idPasajero === Number(passengerID)))
       setSearched(true)
     } catch (err) {
       setError('No se encontró equipaje para este pasajero')
@@ -45,14 +44,7 @@ export default function LuggageInfo() {
 
 
   const getTotalWeight = () => {
-    return luggage.reduce((sum, item) => sum + item.peso, 0).toFixed(2)
-  }
-
-  const getStatusBadge = (estado: string) => {
-    const statusLower = estado.toLowerCase()
-    if (statusLower.includes('entregado')) return 'bg-green-50 text-green-700 border-green-200'
-    if (statusLower.includes('perdido')) return 'bg-red-50 text-red-700 border-red-200'
-    return 'bg-blue-50 text-blue-700 border-blue-200'
+    return luggage.reduce((sum, item) => sum + (item.peso ?? 0), 0).toFixed(2)
   }
 
   return (
@@ -98,11 +90,11 @@ export default function LuggageInfo() {
           <div className="space-y-3">
             {luggage.map((item) => (
               <div
-                key={item.id_equipaje}
+                key={item.idEquipaje}
                 className="bg-card border border-border rounded-lg overflow-hidden"
               >
                 <button
-                  onClick={() => setExpandedId(expandedId === item.id_equipaje ? null : item.id_equipaje)}
+                  onClick={() => setExpandedId(expandedId === item.idEquipaje ? null : item.idEquipaje)}
                   className="w-full p-4 flex items-center justify-between hover:bg-muted/50 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
@@ -110,32 +102,32 @@ export default function LuggageInfo() {
                       <Package className="w-5 h-5 text-primary" />
                     </div>
                     <div className="text-left min-w-0">
-                      <p className="font-semibold text-foreground truncate">{item.descripcion}</p>
-                      <p className="text-sm text-muted-foreground">{item.peso} kg</p>
+                      <p className="font-semibold text-foreground truncate">{item.tipo}</p>
+                      <p className="text-sm text-muted-foreground">{item.peso ?? '—'} kg</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-4 ml-4">
-                    <div className={`px-3 py-1 rounded-full text-xs font-semibold border ${getStatusBadge(item.estado)}`}>
-                      {item.estado}
+                    <div className="px-3 py-1 rounded-full text-xs font-semibold border bg-blue-50 text-blue-700 border-blue-200">
+                      {item.localizacion ?? 'Sin ubicación'}
                     </div>
                     <ChevronDown
                       className={`w-5 h-5 text-muted-foreground flex-shrink-0 transition-transform ${
-                        expandedId === item.id_equipaje ? 'rotate-180' : ''
+                        expandedId === item.idEquipaje ? 'rotate-180' : ''
                       }`}
                     />
                   </div>
                 </button>
 
-                {expandedId === item.id_equipaje && (
+                {expandedId === item.idEquipaje && (
                   <div className="px-4 py-4 border-t border-border bg-muted/30">
                     <div className="grid grid-cols-2 gap-4">
                       <div>
                         <p className="text-xs font-medium text-muted-foreground uppercase">ID Equipaje</p>
-                        <p className="text-lg font-semibold text-foreground mt-1">{item.id_equipaje}</p>
+                        <p className="text-lg font-semibold text-foreground mt-1">{item.idEquipaje}</p>
                       </div>
                       <div>
                         <p className="text-xs font-medium text-muted-foreground uppercase">ID Pasajero</p>
-                        <p className="text-lg font-semibold text-foreground mt-1">{item.id_pasajero}</p>
+                        <p className="text-lg font-semibold text-foreground mt-1">{item.idPasajero}</p>
                       </div>
                     </div>
                   </div>
